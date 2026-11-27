@@ -1,0 +1,83 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="mb-0 fw-bold"><i class="bi bi-exclamation-triangle-fill me-2 text-danger"></i>Incidents</h4>
+  <a href="/incidents/new" class="btn btn-danger"><i class="bi bi-plus-circle me-1"></i>Raise Incident</a>
+</div>
+
+<!-- Filters -->
+<form method="GET" action="/incidents" class="row g-2 mb-4">
+  <div class="col-md-4">
+    <input type="text" name="search" class="form-control" placeholder="Search by title or ticket ID..." value="<%= filters.search || '' %>">
+  </div>
+  <div class="col-md-2">
+    <select name="priority" class="form-select">
+      <option value="">All Priorities</option>
+      <% ['Critical','High','Medium','Low'].forEach(p => { %>
+        <option value="<%= p %>" <%= filters.priority === p ? 'selected' : '' %>><%= p %></option>
+      <% }) %>
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="status" class="form-select">
+      <option value="">All Statuses</option>
+      <% ['New','In Progress','Pending','Resolved','Closed'].forEach(s => { %>
+        <option value="<%= s %>" <%= filters.status === s ? 'selected' : '' %>><%= s %></option>
+      <% }) %>
+    </select>
+  </div>
+  <div class="col-md-2">
+    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel me-1"></i>Filter</button>
+  </div>
+  <div class="col-md-2">
+    <a href="/incidents" class="btn btn-outline-secondary w-100">Clear</a>
+  </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>Ticket ID</th><th>Title</th><th>Category</th><th>Priority</th><th>Status</th>
+          <th>Assigned To</th><th>SLA Due</th><th>SLA</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (incidents.length === 0) { %>
+          <tr><td colspan="9" class="text-center text-muted py-5">
+            <i class="bi bi-check-circle fs-1 d-block mb-2 text-success"></i>No incidents found
+          </td></tr>
+        <% } else { %>
+          <% incidents.forEach(inc => { %>
+          <tr class="<%= inc.sla_breached && !['Resolved','Closed'].includes(inc.status) ? 'table-danger' : '' %>">
+            <td><a href="/incidents/<%= inc.id %>" class="fw-semibold text-decoration-none"><%= inc.ticket_id %></a></td>
+            <td><%= inc.title %></td>
+            <td><span class="badge bg-secondary"><%= inc.category %></span></td>
+            <td>
+              <% const pc = {Critical:'danger',High:'warning',Medium:'info',Low:'success'}; %>
+              <span class="badge bg-<%= pc[inc.priority]||'secondary' %>"><%= inc.priority %></span>
+            </td>
+            <td>
+              <% const sc = {'New':'primary','In Progress':'warning','Pending':'secondary','Resolved':'info','Closed':'success'}; %>
+              <span class="badge bg-<%= sc[inc.status]||'secondary' %>"><%= inc.status %></span>
+            </td>
+            <td><%= inc.assigned_to %></td>
+            <td class="text-muted small"><%= inc.sla_due ? new Date(inc.sla_due).toLocaleString() : '—' %></td>
+            <td>
+              <% if (inc.sla_breached) { %>
+                <span class="badge bg-danger"><i class="bi bi-x-circle"></i> Breached</span>
+              <% } else if (['Resolved','Closed'].includes(inc.status)) { %>
+                <span class="badge bg-success">Met</span>
+              <% } else { %>
+                <span class="badge bg-success">On Track</span>
+              <% } %>
+            </td>
+            <td>
+              <a href="/incidents/<%= inc.id %>" class="btn btn-sm btn-outline-primary">View</a>
+            </td>
+          </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

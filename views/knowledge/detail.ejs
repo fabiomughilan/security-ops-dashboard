@@ -1,0 +1,31 @@
+<div class="row justify-content-center">
+<div class="col-lg-9">
+  <div class="d-flex align-items-center mb-4 gap-3">
+    <a href="/knowledge" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+    <h4 class="mb-0 fw-bold"><%= article.title %></h4>
+    <span class="badge bg-success"><%= article.category %></span>
+    <div class="ms-auto d-flex gap-2">
+      <a href="/knowledge/<%= article.id %>/edit" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil me-1"></i>Edit</a>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+      <div class="d-flex gap-3 mb-3 text-muted small">
+        <span><i class="bi bi-person me-1"></i><strong><%= article.author %></strong></span>
+        <span><i class="bi bi-calendar me-1"></i><%= new Date(article.updated_at).toLocaleDateString() %></span>
+        <span><i class="bi bi-eye me-1"></i><%= article.views %> views</span>
+      </div>
+      <% if (article.tags) { %>
+        <div class="mb-3">
+          <% article.tags.split(',').filter(t=>t.trim()).forEach(tag => { %>
+            <span class="badge bg-light text-dark border me-1"><%= tag.trim() %></span>
+          <% }) %>
+        </div>
+      <% } %>
+      <hr>
+      <div class="article-content" style="white-space:pre-wrap"><%= article.content %></div>
+    </div>
+  </div>
+</div>
+</div>

@@ -1,0 +1,49 @@
+:root {
+  --nav-bg: #0d1117;
+  --card-radius: 12px;
+}
+
+body {
+  background-color: #f4f6fb;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#main-nav {
+  background-color: var(--nav-bg);
+  border-bottom: 2px solid #21262d;
+}
+
+.navbar-brand { font-size: 1.1rem; letter-spacing: 0.5px; }
+
+.card {
+  border-radius: var(--card-radius) !important;
+}
+
+.kpi-card:hover { transform: translateY(-2px); transition: transform 0.2s; }
+
+.kpi-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.kb-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.1) !important; transition: box-shadow 0.2s; }
+
+.table th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+.blink { animation: blink 1.5s infinite; }
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.2; } }
+
+footer { margin-top: auto; }
+
+.article-content { line-height: 1.8; }
+
+@media (max-width: 768px) {
+  .kpi-icon { width: 44px; height: 44px; }
+}

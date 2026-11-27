@@ -1,0 +1,47 @@
+<div class="row justify-content-center">
+<div class="col-lg-8">
+  <div class="d-flex align-items-center mb-4 gap-3">
+    <a href="/knowledge" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+    <h4 class="mb-0 fw-bold"><%= title %></h4>
+  </div>
+  <% if (errors.length > 0) { %>
+    <div class="alert alert-danger"><ul class="mb-0"><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul></div>
+  <% } %>
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+      <form method="POST" action="<%= article ? `/knowledge/${article.id}?_method=PUT` : '/knowledge' %>">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+            <input type="text" name="title" class="form-control" required value="<%= article?.title||'' %>" placeholder="e.g., How to clear ARP cache on Cisco ASA">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Category</label>
+            <select name="category" class="form-select">
+              <% ['Firewall','Network','Server','Security','Access Management','Monitoring','SOP','Troubleshooting','General'].forEach(c => { %>
+                <option value="<%= c %>" <%= (article?.category||'General')===c?'selected':'' %>><%= c %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Tags <small class="text-muted">(comma-separated)</small></label>
+            <input type="text" name="tags" class="form-control" value="<%= article?.tags||'' %>" placeholder="cisco, asa, firewall, troubleshoot">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Content <span class="text-danger">*</span></label>
+            <textarea name="content" class="form-control font-monospace" rows="12" required placeholder="Write step-by-step instructions, commands, or notes..."><%= article?.content||'' %></textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Author <span class="text-danger">*</span></label>
+            <input type="text" name="author" class="form-control" required value="<%= article?.author||'' %>" placeholder="Your name">
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+          <button type="submit" class="btn btn-success"><i class="bi bi-check-lg me-1"></i><%= article ? 'Update Article' : 'Save Article' %></button>
+          <a href="/knowledge<%= article ? '/' + article.id : '' %>" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+</div>

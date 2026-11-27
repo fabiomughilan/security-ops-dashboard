@@ -1,0 +1,67 @@
+<div class="row justify-content-center">
+<div class="col-lg-8">
+  <div class="d-flex align-items-center mb-4 gap-3">
+    <a href="/incidents" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+    <h4 class="mb-0 fw-bold"><%= title %></h4>
+  </div>
+
+  <% if (errors.length > 0) { %>
+    <div class="alert alert-danger"><ul class="mb-0"><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul></div>
+  <% } %>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+      <form method="POST" action="<%= incident ? `/incidents/${incident.id}?_method=PUT` : '/incidents' %>">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+            <input type="text" name="title" class="form-control" required value="<%= incident?.title || '' %>" placeholder="Brief description of the incident">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Description</label>
+            <textarea name="description" class="form-control" rows="4" placeholder="Detailed description, symptoms, affected systems..."><%= incident?.description || '' %></textarea>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Priority <span class="text-danger">*</span></label>
+            <select name="priority" class="form-select" required>
+              <% ['Critical','High','Medium','Low'].forEach(p => { %>
+                <option value="<%= p %>" <%= (incident?.priority||'Medium')===p?'selected':'' %>><%= p %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Category</label>
+            <select name="category" class="form-select">
+              <% ['Firewall','Network','Server','Application','Storage','Security','Access','General'].forEach(c => { %>
+                <option value="<%= c %>" <%= (incident?.category||'General')===c?'selected':'' %>><%= c %></option>
+              <% }) %>
+            </select>
+          </div>
+          <% if (incident) { %>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Status</label>
+            <select name="status" class="form-select">
+              <% ['New','In Progress','Pending','Resolved','Closed'].forEach(s => { %>
+                <option value="<%= s %>" <%= incident.status===s?'selected':'' %>><%= s %></option>
+              <% }) %>
+            </select>
+          </div>
+          <% } %>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Assigned To</label>
+            <input type="text" name="assigned_to" class="form-control" value="<%= incident?.assigned_to || '' %>" placeholder="Engineer name">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Reported By <span class="text-danger">*</span></label>
+            <input type="text" name="created_by" class="form-control" required value="<%= incident?.created_by || '' %>" placeholder="Your name">
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+          <button type="submit" class="btn btn-danger"><i class="bi bi-check-lg me-1"></i><%= incident ? 'Update Incident' : 'Raise Incident' %></button>
+          <a href="/incidents<%= incident ? '/' + incident.id : '' %>" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+</div>

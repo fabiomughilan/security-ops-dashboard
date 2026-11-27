@@ -1,0 +1,70 @@
+<%
+const pc = {Critical:'danger',High:'warning',Medium:'info',Low:'success'};
+const sc = {'New':'primary','In Progress':'warning','Pending':'secondary','Resolved':'info','Closed':'success'};
+%>
+<div class="d-flex align-items-center mb-4 gap-3">
+  <a href="/incidents" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+  <h4 class="mb-0 fw-bold"><%= incident.ticket_id %></h4>
+  <span class="badge bg-<%= pc[incident.priority]||'secondary' %> fs-6"><%= incident.priority %></span>
+  <span class="badge bg-<%= sc[incident.status]||'secondary' %> fs-6"><%= incident.status %></span>
+  <% if (incident.sla_breached) { %><span class="badge bg-danger"><i class="bi bi-clock me-1"></i>SLA Breached</span><% } %>
+  <div class="ms-auto d-flex gap-2">
+    <a href="/incidents/<%= incident.id %>/edit" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil me-1"></i>Edit</a>
+    <form method="POST" action="/incidents/<%= incident.id %>?_method=DELETE" onsubmit="return confirm('Delete this incident?')">
+      <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete</button>
+    </form>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-transparent fw-semibold">Incident Details</div>
+      <div class="card-body">
+        <h5><%= incident.title %></h5>
+        <p class="text-muted"><%= incident.description || 'No description provided.' %></p>
+      </div>
+    </div>
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent fw-semibold">Update Status</div>
+      <div class="card-body">
+        <form method="POST" action="/incidents/<%= incident.id %>?_method=PUT" class="row g-2">
+          <input type="hidden" name="title"       value="<%= incident.title %>">
+          <input type="hidden" name="description" value="<%= incident.description %>">
+          <input type="hidden" name="priority"    value="<%= incident.priority %>">
+          <input type="hidden" name="category"    value="<%= incident.category %>">
+          <input type="hidden" name="assigned_to" value="<%= incident.assigned_to %>">
+          <div class="col-md-4">
+            <select name="status" class="form-select">
+              <% ['New','In Progress','Pending','Resolved','Closed'].forEach(s => { %>
+                <option value="<%= s %>" <%= incident.status===s?'selected':'' %>><%= s %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Update Status</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent fw-semibold">Metadata</div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Category</span><span class="badge bg-secondary"><%= incident.category %></span></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Assigned To</span><strong><%= incident.assigned_to %></strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Reported By</span><strong><%= incident.created_by %></strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Created</span><small><%= new Date(incident.created_at).toLocaleString() %></small></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Updated</span><small><%= new Date(incident.updated_at).toLocaleString() %></small></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">SLA Due</span>
+          <small class="<%= incident.sla_breached ? 'text-danger fw-bold' : '' %>"><%= incident.sla_due ? new Date(incident.sla_due).toLocaleString() : '—' %></small>
+        </li>
+        <% if (incident.resolved_at) { %>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Resolved</span><small><%= new Date(incident.resolved_at).toLocaleString() %></small></li>
+        <% } %>
+      </ul>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,70 @@
+<div class="row justify-content-center">
+<div class="col-lg-8">
+  <div class="d-flex align-items-center mb-4 gap-3">
+    <a href="/handover" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+    <h4 class="mb-0 fw-bold">New Shift Handover</h4>
+  </div>
+  <% if (errors.length > 0) { %>
+    <div class="alert alert-danger"><ul class="mb-0"><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul></div>
+  <% } %>
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+      <form method="POST" action="/handover">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Shift <span class="text-danger">*</span></label>
+            <select name="shift" class="form-select" required>
+              <% ['Morning','Afternoon','Night'].forEach(s => { %>
+                <option value="<%= s %>"><%= s %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Date <span class="text-danger">*</span></label>
+            <input type="date" name="shift_date" class="form-control" required value="<%= new Date().toISOString().slice(0,10) %>">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Engineer Name <span class="text-danger">*</span></label>
+            <input type="text" name="engineer" class="form-control" required placeholder="Your name">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Shift Summary</label>
+            <textarea name="summary" class="form-control" rows="3" placeholder="What happened this shift? Major events, resolved issues..."></textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Open Incidents (select all relevant)</label>
+            <div class="border rounded p-3" style="max-height:200px;overflow-y:auto">
+              <% if (openIncidents.length === 0) { %>
+                <p class="text-muted mb-0 small">No open incidents</p>
+              <% } else { %>
+                <% const pc = {Critical:'danger',High:'warning',Medium:'info',Low:'success'}; %>
+                <% openIncidents.forEach(inc => { %>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="open_incidents" value="<%= inc.ticket_id %>" id="inc_<%= inc.ticket_id %>">
+                    <label class="form-check-label" for="inc_<%= inc.ticket_id %>">
+                      <strong><%= inc.ticket_id %></strong> — <%= inc.title %>
+                      <span class="badge bg-<%= pc[inc.priority]||'secondary' %> ms-1"><%= inc.priority %></span>
+                    </label>
+                  </div>
+                <% }) %>
+              <% } %>
+            </div>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Pending Actions for Next Shift</label>
+            <textarea name="pending_actions" class="form-control" rows="3" placeholder="What does the next shift need to do or watch?"></textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Additional Notes</label>
+            <textarea name="notes" class="form-control" rows="2" placeholder="Any other notes, maintenance windows, known issues..."></textarea>
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+          <button type="submit" class="btn btn-warning text-dark"><i class="bi bi-check-lg me-1"></i>Submit Handover</button>
+          <a href="/handover" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+</div>

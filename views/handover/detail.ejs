@@ -1,0 +1,50 @@
+<%  const shiftColors = { Morning:'warning', Afternoon:'info', Night:'primary' }; %>
+<div class="d-flex align-items-center mb-4 gap-3">
+  <a href="/handover" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+  <h4 class="mb-0 fw-bold">Handover Report</h4>
+  <span class="badge bg-<%= shiftColors[handover.shift]||'secondary' %> text-dark fs-6"><%= handover.shift %> Shift</span>
+  <span class="text-muted"><%= handover.shift_date %></span>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-transparent fw-semibold"><i class="bi bi-clipboard-data me-1"></i>Shift Summary</div>
+      <div class="card-body"><p class="mb-0"><%= handover.summary || 'No summary recorded.' %></p></div>
+    </div>
+    <% if (handover.open_incidents_parsed.length > 0) { %>
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-transparent fw-semibold"><i class="bi bi-exclamation-triangle me-1 text-warning"></i>Open Incidents Handed Over</div>
+      <div class="card-body d-flex flex-wrap gap-2">
+        <% handover.open_incidents_parsed.forEach(id => { %>
+          <a href="/incidents?search=<%= id %>" class="badge bg-warning text-dark text-decoration-none fs-6"><%= id %></a>
+        <% }) %>
+      </div>
+    </div>
+    <% } %>
+    <% if (handover.pending_actions) { %>
+    <div class="card border-0 shadow-sm mb-3 border-warning">
+      <div class="card-header bg-warning bg-opacity-10 fw-semibold"><i class="bi bi-list-task me-1"></i>Pending Actions for Next Shift</div>
+      <div class="card-body" style="white-space:pre-wrap"><%= handover.pending_actions %></div>
+    </div>
+    <% } %>
+    <% if (handover.notes) { %>
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent fw-semibold"><i class="bi bi-sticky me-1"></i>Additional Notes</div>
+      <div class="card-body" style="white-space:pre-wrap"><%= handover.notes %></div>
+    </div>
+    <% } %>
+  </div>
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent fw-semibold">Details</div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Engineer</span><strong><%= handover.engineer %></strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Shift</span><strong><%= handover.shift %></strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Date</span><strong><%= handover.shift_date %></strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Open INC count</span><strong><%= handover.open_incidents_parsed.length %></strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Recorded At</span><small><%= new Date(handover.created_at).toLocaleString() %></small></li>
+      </ul>
+    </div>
+  </div>
+</div>

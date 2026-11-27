@@ -1,0 +1,63 @@
+<div class="row justify-content-center">
+<div class="col-lg-8">
+  <div class="d-flex align-items-center mb-4 gap-3">
+    <a href="/changes" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+    <h4 class="mb-0 fw-bold"><%= title %></h4>
+  </div>
+  <% if (errors.length > 0) { %>
+    <div class="alert alert-danger"><ul class="mb-0"><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul></div>
+  <% } %>
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+      <form method="POST" action="/changes">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+            <input type="text" name="title" class="form-control" required value="<%= change?.title||'' %>" placeholder="e.g., Update firewall ACL on FW-PROD-01">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Description / Implementation Plan</label>
+            <textarea name="description" class="form-control" rows="4" placeholder="Steps to implement, impact assessment..."><%= change?.description||'' %></textarea>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Change Type</label>
+            <select name="type" class="form-select">
+              <% ['Standard','Normal','Emergency'].forEach(t => { %>
+                <option value="<%= t %>" <%= (change?.type||'Standard')===t?'selected':'' %>><%= t %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Risk Level</label>
+            <select name="risk_level" class="form-select">
+              <% ['Low','Medium','High'].forEach(r => { %>
+                <option value="<%= r %>" <%= (change?.risk_level||'Low')===r?'selected':'' %>><%= r %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Affected Device</label>
+            <input type="text" name="device" class="form-control" value="<%= change?.device||'' %>" placeholder="e.g., FW-PROD-01, SW-CORE-02">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Scheduled Date/Time</label>
+            <input type="datetime-local" name="scheduled_at" class="form-control" value="<%= change?.scheduled_at||'' %>">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Requested By <span class="text-danger">*</span></label>
+            <input type="text" name="created_by" class="form-control" required value="<%= change?.created_by||'' %>" placeholder="Your name">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Rollback Plan</label>
+            <textarea name="rollback_plan" class="form-control" rows="2" placeholder="Steps to revert if the change fails..."><%= change?.rollback_plan||'' %></textarea>
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Submit Change Request</button>
+          <a href="/changes" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+</div>

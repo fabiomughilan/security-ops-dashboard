@@ -1,0 +1,56 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="mb-0 fw-bold"><i class="bi bi-arrow-repeat me-2 text-primary"></i>Change Requests</h4>
+  <a href="/changes/new" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>New Change Request</a>
+</div>
+
+<form method="GET" class="row g-2 mb-4">
+  <div class="col-md-3">
+    <select name="type" class="form-select">
+      <option value="">All Types</option>
+      <% ['Standard','Normal','Emergency'].forEach(t => { %>
+        <option value="<%= t %>" <%= filters.type===t?'selected':'' %>><%= t %></option>
+      <% }) %>
+    </select>
+  </div>
+  <div class="col-md-3">
+    <select name="status" class="form-select">
+      <option value="">All Statuses</option>
+      <% ['Draft','Submitted','Approved','Implementing','Completed','Rejected'].forEach(s => { %>
+        <option value="<%= s %>" <%= filters.status===s?'selected':'' %>><%= s %></option>
+      <% }) %>
+    </select>
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Filter</button>
+    <a href="/changes" class="btn btn-outline-secondary ms-1">Clear</a>
+  </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-dark">
+        <tr><th>Change ID</th><th>Title</th><th>Type</th><th>Risk</th><th>Status</th><th>Device</th><th>Scheduled</th><th></th></tr>
+      </thead>
+      <tbody>
+        <% if (changes.length === 0) { %>
+          <tr><td colspan="8" class="text-center text-muted py-5"><i class="bi bi-clipboard-check fs-1 d-block mb-2"></i>No change requests</td></tr>
+        <% } else { %>
+          <% const rc={Low:'success',Medium:'warning',High:'danger'}, sc={Draft:'secondary',Submitted:'primary',Approved:'info',Implementing:'warning',Completed:'success',Rejected:'danger'}; %>
+          <% changes.forEach(c => { %>
+          <tr>
+            <td><a href="/changes/<%= c.id %>" class="fw-semibold text-decoration-none"><%= c.change_id %></a></td>
+            <td><%= c.title %></td>
+            <td><span class="badge bg-secondary"><%= c.type %></span></td>
+            <td><span class="badge bg-<%= rc[c.risk_level]||'secondary' %>"><%= c.risk_level %></span></td>
+            <td><span class="badge bg-<%= sc[c.status]||'secondary' %>"><%= c.status %></span></td>
+            <td><%= c.device || '—' %></td>
+            <td class="text-muted small"><%= c.scheduled_at ? new Date(c.scheduled_at).toLocaleString() : '—' %></td>
+            <td><a href="/changes/<%= c.id %>" class="btn btn-sm btn-outline-primary">View</a></td>
+          </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

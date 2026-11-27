@@ -1,0 +1,54 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="mb-0 fw-bold"><i class="bi bi-book me-2 text-success"></i>Knowledge Base</h4>
+  <a href="/knowledge/new" class="btn btn-success"><i class="bi bi-plus-circle me-1"></i>Add Article</a>
+</div>
+
+<form method="GET" class="row g-2 mb-4">
+  <div class="col-md-5">
+    <input type="text" name="search" class="form-control" placeholder="Search articles and tags..." value="<%= filters.search||'' %>">
+  </div>
+  <div class="col-md-3">
+    <select name="category" class="form-select">
+      <option value="">All Categories</option>
+      <% categories.forEach(c => { %>
+        <option value="<%= c %>" <%= filters.category===c?'selected':'' %>><%= c %></option>
+      <% }) %>
+    </select>
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Search</button>
+    <a href="/knowledge" class="btn btn-outline-secondary ms-1">Clear</a>
+  </div>
+</form>
+
+<div class="row g-3">
+  <% if (articles.length === 0) { %>
+    <div class="col-12 text-center text-muted py-5"><i class="bi bi-book fs-1 d-block mb-2"></i>No articles found</div>
+  <% } else { %>
+    <% articles.forEach(a => { %>
+    <div class="col-md-6 col-xl-4">
+      <div class="card border-0 shadow-sm h-100 kb-card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between mb-2">
+            <span class="badge bg-success"><%= a.category %></span>
+            <small class="text-muted"><i class="bi bi-eye me-1"></i><%= a.views %></small>
+          </div>
+          <h6 class="fw-bold"><a href="/knowledge/<%= a.id %>" class="text-decoration-none"><%= a.title %></a></h6>
+          <p class="text-muted small mb-2"><%= a.content.length > 120 ? a.content.substring(0,120)+'...' : a.content %></p>
+          <% if (a.tags) { %>
+            <div>
+              <% a.tags.split(',').filter(t=>t.trim()).forEach(tag => { %>
+                <span class="badge bg-light text-dark border me-1"><%= tag.trim() %></span>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+        <div class="card-footer bg-transparent small text-muted d-flex justify-content-between">
+          <span><i class="bi bi-person me-1"></i><%= a.author %></span>
+          <span><%= new Date(a.updated_at).toLocaleDateString() %></span>
+        </div>
+      </div>
+    </div>
+    <% }) %>
+  <% } %>
+</div>

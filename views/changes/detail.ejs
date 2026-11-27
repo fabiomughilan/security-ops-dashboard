@@ -1,0 +1,60 @@
+<%
+const rc={Low:'success',Medium:'warning',High:'danger'};
+const sc={Draft:'secondary',Submitted:'primary',Approved:'info',Implementing:'warning',Completed:'success',Rejected:'danger'};
+const transitions = {
+  Draft: ['Submitted','Rejected'],
+  Submitted: ['Approved','Rejected'],
+  Approved: ['Implementing','Rejected'],
+  Implementing: ['Completed','Rejected'],
+  Completed: [], Rejected: []
+};
+%>
+<div class="d-flex align-items-center mb-4 gap-3">
+  <a href="/changes" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+  <h4 class="mb-0 fw-bold"><%= change.change_id %></h4>
+  <span class="badge bg-secondary"><%= change.type %></span>
+  <span class="badge bg-<%= rc[change.risk_level] %>"><%= change.risk_level %> Risk</span>
+  <span class="badge bg-<%= sc[change.status] %> fs-6"><%= change.status %></span>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-transparent fw-semibold">Change Details</div>
+      <div class="card-body">
+        <h5><%= change.title %></h5>
+        <p class="text-muted"><%= change.description || 'No description.' %></p>
+        <% if (change.rollback_plan) { %>
+          <div class="alert alert-warning"><strong><i class="bi bi-arrow-counterclockwise me-1"></i>Rollback Plan:</strong> <%= change.rollback_plan %></div>
+        <% } %>
+      </div>
+    </div>
+    <% if (transitions[change.status]?.length > 0) { %>
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent fw-semibold">Advance Status</div>
+      <div class="card-body d-flex gap-2">
+        <% transitions[change.status].forEach(s => { %>
+          <form method="POST" action="/changes/<%= change.id %>/status?_method=PUT">
+            <input type="hidden" name="status" value="<%= s %>">
+            <button type="submit" class="btn btn-sm btn-<%= sc[s]||'secondary' %>"><%= s %></button>
+          </form>
+        <% }) %>
+      </div>
+    </div>
+    <% } %>
+  </div>
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent fw-semibold">Metadata</div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Device</span><strong><%= change.device||'—' %></strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Requested By</span><strong><%= change.created_by %></strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Created</span><small><%= new Date(change.created_at).toLocaleString() %></small></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Scheduled</span><small><%= change.scheduled_at ? new Date(change.scheduled_at).toLocaleString() : '—' %></small></li>
+        <% if (change.completed_at) { %>
+          <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Completed</span><small><%= new Date(change.completed_at).toLocaleString() %></small></li>
+        <% } %>
+      </ul>
+    </div>
+  </div>
+</div>
